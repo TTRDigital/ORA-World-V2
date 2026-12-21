@@ -31,3 +31,14 @@ test("Version 1 keeps the original building", async ({ request }) => {
   expect(html).not.toContain("tdm-v18");
   expect(html).not.toContain('id="invitation"');
 });
+
+// Client, 21 Dec: the residence explorer follows the new building: two towers on a podium, no villas.
+test("Version 4 explorer: two towers, no villas; Version 1 unchanged", async ({ page, request }) => {
+  await page.goto("/en/v4");
+  const slugs = await page.locator("#explorer svg g[data-slug]").evaluateAll((gs) => gs.map((g) => g.getAttribute("data-slug")));
+  expect(slugs).toEqual(["penthouses", "residences", "hotel-suites"]);
+  await expect(page.locator("#explorer")).toContainText("two 29-story towers");
+  expect((await request.get("/en/v4/residences/villas")).status()).toBe(404);
+  await page.goto("/en");
+  expect(await page.locator("#explorer svg g[data-slug]").count()).toBe(4);
+});

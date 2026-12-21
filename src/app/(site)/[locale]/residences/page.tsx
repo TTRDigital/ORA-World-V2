@@ -11,6 +11,7 @@ import { Picture } from "@/components/ui/Picture";
 import { Explorer } from "@/components/home/Explorer";
 import { tdm } from "@/content/seed/images";
 import { ArrowRight, Check } from "@/components/ui/Icons";
+import { isV18 } from "@/lib/building";
 
 export async function generateMetadata({
   params,
@@ -47,7 +48,13 @@ export default async function ResidencesPage({ params }: { params: Promise<{ loc
         locale={locale}
         label="Tesoro Del Mar"
         headline={tr("title")}
-        intro={tr("intro")}
+        intro={
+          isV18()
+            ? locale === "es"
+              ? "Tres colecciones en las dos torres de 29 pisos de Tesoro Del Mar: residencias, penthouses y suites de hotel."
+              : "Three collections in Tesoro Del Mar's two 29-story towers: residences, penthouses and hotel suites."
+            : tr("intro")
+        }
         image={tdm.aptLiving2}
       >
         <Link href="/residences/plans" className="pill pill-brass">

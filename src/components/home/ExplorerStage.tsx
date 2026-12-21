@@ -13,7 +13,17 @@ import { TowerHint } from "./TowerHint";
 
 const BEDROOMS = ["any", "1", "2", "3", "4+"] as const;
 
-export function ExplorerStage({ locale, collections, note }: { locale: Locale; collections: Collection[]; note: string }) {
+export function ExplorerStage({
+  locale,
+  collections,
+  note,
+  twin = false,
+}: {
+  twin?: boolean;
+  locale: Locale;
+  collections: Collection[];
+  note: string;
+}) {
   const tx = useTranslations("explorer");
   const tc = useTranslations("common");
   const [selected, setSelected] = useState(collections[0]?.slug ?? "");
@@ -29,10 +39,13 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
   useEffect(() => {
     const el = stageRef.current;
     const isReduced = document.documentElement.classList.contains("reduced-motion");
-    const timer = window.setTimeout(() => {
-      setReduced(isReduced);
-      setRevealed(true);
-    }, isReduced ? 0 : 2500);
+    const timer = window.setTimeout(
+      () => {
+        setReduced(isReduced);
+        setRevealed(true);
+      },
+      isReduced ? 0 : 2500,
+    );
     if (!el || isReduced) return () => clearTimeout(timer);
     const io = new IntersectionObserver(
       (entries) => {
@@ -53,14 +66,18 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
   const matching = useMemo(() => {
     const set = new Set<string>();
     for (const c of collections) {
-      const bedOk = bedrooms === "any" || c.bedroomOptions.some((n) => (bedrooms === "4+" ? n >= 4 : n === Number(bedrooms)));
+      const bedOk =
+        bedrooms === "any" ||
+        c.bedroomOptions.some((n) => (bedrooms === "4+" ? n >= 4 : n === Number(bedrooms)));
       if (bedOk) set.add(c.slug);
     }
     return set;
   }, [collections, bedrooms]);
 
   // Keep the selection inside the matching set.
-  const effectiveSelected = matching.has(selected) ? selected : (collections.find((c) => matching.has(c.slug))?.slug ?? selected);
+  const effectiveSelected = matching.has(selected)
+    ? selected
+    : (collections.find((c) => matching.has(c.slug))?.slug ?? selected);
   const activeSlug = hovered && matching.has(hovered) ? hovered : effectiveSelected;
   const active = collections.find((c) => c.slug === activeSlug) ?? collections[0];
   const none = matching.size === 0;
@@ -75,7 +92,13 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
           <span className="label mr-1 shrink-0">{tx("bedrooms")}</span>
           <div className="no-scrollbar flex gap-2 overflow-x-auto">
             {BEDROOMS.map((b) => (
-              <button key={b} type="button" className="chip shrink-0" aria-pressed={bedrooms === b} onClick={() => setBedrooms(b)}>
+              <button
+                key={b}
+                type="button"
+                className="chip shrink-0"
+                aria-pressed={bedrooms === b}
+                onClick={() => setBedrooms(b)}
+              >
                 {b === "any" ? tx("anyBedrooms") : b}
               </button>
             ))}
@@ -86,7 +109,10 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
 
       {/* Tower stack, with the animated guide until the visitor interacts */}
       <div className="min-w-0 lg:col-span-5">
-        <div className="relative flex justify-center pt-14 lg:justify-start" onPointerDown={() => setInteracted(true)}>
+        <div
+          className="relative flex justify-center pt-14 lg:justify-start"
+          onPointerDown={() => setInteracted(true)}
+        >
           <TowerHint text={tx("hint")} active={!interacted} />
           <TowerStack
             collections={stack}
@@ -104,10 +130,15 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
             }}
             bandLabel={(name) => tx("band", { name })}
             ariaLabel={tx("towerLabel")}
+            twin={twin}
           />
         </div>
         {/* Phones: the drawn bands are small, so the collections are also a row of chips. */}
-        <div role="group" aria-label={tx("collections")} className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
+        <div
+          role="group"
+          aria-label={tx("collections")}
+          className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden"
+        >
           {stack.map((c) => (
             <button
               key={c.slug}
@@ -121,7 +152,7 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
             </button>
           ))}
         </div>
-        <p className="small mt-2 max-w-md italic text-charcoal-soft">{note}</p>
+        <p className="small mt-2 max-w-md text-charcoal-soft italic">{note}</p>
         <p className="visually-hidden" aria-live="polite">
           {active ? t(active.name, locale) : ""}
         </p>
@@ -136,12 +167,23 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
           ) : (
             <div key={active.slug} className="fade-in grid gap-0 md:grid-cols-2">
               <div className="p-3 md:p-4">
-                <Picture image={active.image} locale={locale} ratio="16/10" sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 400px" reveal={false} rounded="sm" className="ambient-zoom" />
+                <Picture
+                  image={active.image}
+                  locale={locale}
+                  ratio="16/10"
+                  sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 400px"
+                  reveal={false}
+                  rounded="sm"
+                  className="ambient-zoom"
+                />
               </div>
               <div className="flex flex-col p-5 pt-2 md:p-6 md:pt-6">
                 <p className="label">{tx("collections")}</p>
                 <h3 className="display-s mt-1">
-                  <Link href={`/residences/${active.slug}`} className="hairline is-active transition-colors hover:text-brass-ink">
+                  <Link
+                    href={`/residences/${active.slug}`}
+                    className="hairline is-active transition-colors hover:text-brass-ink"
+                  >
                     {t(active.name, locale)}
                   </Link>
                 </h3>
@@ -150,7 +192,11 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
                 <p className="label mt-5">{tx("features")}</p>
                 <ul className="mt-2 space-y-2">
                   {active.features.slice(0, 3).map((f, i) => (
-                    <li key={i} className="fade-in flex items-start gap-3 text-[15px]" style={{ animationDelay: `${150 + i * 120}ms`, animationFillMode: "both" }}>
+                    <li
+                      key={i}
+                      className="fade-in flex items-start gap-3 text-[15px]"
+                      style={{ animationDelay: `${150 + i * 120}ms`, animationFillMode: "both" }}
+                    >
                       <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brass text-basalt">
                         <Check width={12} height={12} strokeWidth={2.5} />
                       </span>
@@ -160,17 +206,23 @@ export function ExplorerStage({ locale, collections, note }: { locale: Locale; c
                 </ul>
 
                 <p className="label mt-5">{tx("specs")}</p>
-                <dl className="mt-2 grid grid-cols-3 gap-3 text-[14px] tabular">
+                <dl className="tabular mt-2 grid grid-cols-3 gap-3 text-[14px]">
                   {active.specs.map((s, i) => (
                     <div key={i} className="rounded-xl bg-bone-deep px-3 py-2">
                       <dt className="text-[12px] text-charcoal-soft">{t(s.label, locale)}</dt>
-                      <dd className="mt-0.5 font-semibold">{s.value ? t(s.value, locale) : <Tbc className="font-medium text-charcoal-soft" />}</dd>
+                      <dd className="mt-0.5 font-semibold">
+                        {s.value ? t(s.value, locale) : <Tbc className="font-medium text-charcoal-soft" />}
+                      </dd>
                     </div>
                   ))}
                 </dl>
 
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <Link href="/residences/plans" className="pill pill-basalt" data-track="explorer_view_plans">
+                  <Link
+                    href="/residences/plans"
+                    className="pill pill-basalt"
+                    data-track="explorer_view_plans"
+                  >
                     {tc("viewPlans")} <ArrowRight width={16} height={16} />
                   </Link>
                   <Link href={`/residences/${active.slug}`} className="pill pill-ghost">
