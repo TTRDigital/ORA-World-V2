@@ -7,6 +7,7 @@ import { PillLink } from "@/components/ui/Pill";
 import { LeadFormLazy } from "@/components/forms/LeadFormLazy";
 import { getSiteSettings } from "@/lib/content";
 import { tdm } from "@/content/seed/images";
+import { isV18 } from "@/lib/building";
 
 /**
  * Reserve (client meeting, 24 Nov: "Reserve your spot in paradise"; the whole buyer journey digital, from the
@@ -18,6 +19,11 @@ const COPY = {
   title: { en: "Reserve your residence", es: "Reserve su residencia" },
   label: { en: "Reservations", es: "Reservas" },
   headline: { en: "Reserve your place in paradise.", es: "Reserve su lugar en el paraíso." },
+  // Version 4 (client, 21 Dec): the sales email's invitation and refundable reservation.
+  introV4: {
+    en: "Sales are by invitation only, before Tesoro Del Mar is formally introduced to the market. Choose your preferred residence and request a reservation under our introductory offering: it is fully refundable under the reservation terms. Everything that follows happens online, with your attorney if you wish.",
+    es: "Las ventas son solo por invitación, antes de que Tesoro Del Mar se presente formalmente al mercado. Elija su residencia preferida y solicite una reserva con nuestra oferta introductoria: es totalmente reembolsable según los términos de reserva. Todo lo demás sucede en línea, con su abogado si lo desea.",
+  },
   intro: {
     en: "The first 50 founding residences at Tesoro del Mar are offered by application. Choose a residence, send your request, and the ORA World team reviews each one personally. Everything that follows happens online, with your attorney if you wish.",
     es: "Las primeras 50 residencias fundadoras de Tesoro del Mar se ofrecen por solicitud. Elija una residencia, envíe su solicitud y el equipo de ORA World revisará cada una personalmente. Todo lo demás sucede en línea, con su abogado si lo desea.",
@@ -140,7 +146,7 @@ export default async function ReservePage({
         locale={locale}
         label={x(COPY.label)}
         headline={x(COPY.headline)}
-        intro={x(COPY.intro)}
+        intro={x(isV18() ? COPY.introV4 : COPY.intro)}
         image={tdm.exteriorPull}
         compact
       >

@@ -1,5 +1,6 @@
 import manifest from "../images.json";
 import type { ImageRef, L } from "../types";
+import { isV18 } from "@/lib/building";
 
 type Key = keyof typeof manifest;
 type Opts = { caption?: L; rendering?: boolean; placeholder?: boolean; credit?: string };
@@ -11,8 +12,35 @@ type Opts = { caption?: L; rendering?: boolean; placeholder?: boolean; credit?: 
  */
 export function img(key: Key, focal: string, alt: L, opts: Opts = {}): ImageRef {
   const m = manifest[key];
-  return { src: m.src, width: m.width, height: m.height, focal, alt, ...opts };
+  const ref: ImageRef = { src: m.src, width: m.width, height: m.height, focal, alt, ...opts };
+  // Version 4 (the new two-tower design): renders of the original towers answer with the new-building render that
+  // takes their place, film included (see src/lib/building.ts). Elsewhere the image is unchanged.
+  if (!(key in NEW_BUILDING)) return ref;
+  return new Proxy(ref, {
+    get(target, prop, receiver) {
+      if (isV18()) {
+        const next = NEW_BUILDING[key as keyof typeof NEW_BUILDING]();
+        return Reflect.get(next, prop);
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  });
 }
+
+/**
+ * Original-tower renders and the new-building render that replaces each on Version 4 (client, 21 Dec). Only four new
+ * renders exist so far (Forma Nova, 23 Nov), so the aerials of the old towers share them.
+ */
+const NEW_BUILDING: Record<string, () => ImageRef> = {
+  "tdm-exterior-pull": () => tdmV18.towers,
+  "tdm-exterior-road": () => tdmV18.entrance,
+  "tdm-exterior-golf": () => tdmV18.terraceSea,
+  "tdm-entrance": () => tdmV18.entrance,
+  "tdm-aerial-002": () => tdmV18.towers, // aerialCoast
+  "tdm-aerial-001": () => tdmV18.towers, // aerialTowers
+  "tdm-aerial-003": () => tdmV18.terraces, // aerialVillas
+  "tdm-aerial-004": () => tdmV18.terraces, // aerialForest
+};
 
 const R = { rendering: true } as const;
 
@@ -93,7 +121,10 @@ export const tdm = {
   foyerLounge: img(
     "tdm-foyer-002",
     "50% 50%",
-    { en: "Lobby lounge in travertine and warm wood", es: "Salón del vestíbulo en travertino y madera cálida" },
+    {
+      en: "Lobby lounge in travertine and warm wood",
+      es: "Salón del vestíbulo en travertino y madera cálida",
+    },
     R,
   ),
   foyerReception: img(
@@ -114,7 +145,10 @@ export const tdm = {
   aptLiving: img(
     "tdm-apt-living-003",
     "50% 50%",
-    { en: "Open living and dining room in apartment 1403", es: "Sala y comedor abiertos del apartamento 1403" },
+    {
+      en: "Open living and dining room in apartment 1403",
+      es: "Sala y comedor abiertos del apartamento 1403",
+    },
     R,
   ),
   aptLiving2: img(
@@ -171,7 +205,10 @@ export const tdm = {
   penthouseDining: img(
     "tdm-penthouse-001",
     "50% 50%",
-    { en: "Penthouse dining and living room facing the sea", es: "Comedor y sala del penthouse frente al mar" },
+    {
+      en: "Penthouse dining and living room facing the sea",
+      es: "Comedor y sala del penthouse frente al mar",
+    },
     R,
   ),
   penthouseLiving: img(
@@ -190,18 +227,79 @@ export const tdm = {
     R,
   ),
   /* Tesoro Del Mar brochure (TDM Brochure PDF, sent to prospects by the sales team) */
-  entrance: img("tdm-entrance", "50% 45%", { en: "The arrival drive and canopy entrance of Tesoro Del Mar", es: "La entrada y el pórtico de llegada de Tesoro Del Mar" }, R),
-  gym: img("tdm-gym", "50% 50%", { en: "The Tesoro Del Mar fitness center with garden views", es: "El gimnasio de Tesoro Del Mar con vista al jardín" }, R),
-  kitchenDining: img("tdm-kitchen-dining", "50% 50%", { en: "Open kitchen and dining room in a Tesoro Del Mar residence", es: "Cocina abierta y comedor en una residencia de Tesoro Del Mar" }, R),
-  kitchenWine: img("tdm-kitchen-wine", "50% 50%", { en: "Kitchen with a glass wine wall and dining table", es: "Cocina con cava de vidrio y mesa de comedor" }, R),
-  masterSuite: img("tdm-master-suite", "50% 50%", { en: "Primary suite with a sculpted headboard wall", es: "Suite principal con cabecero escultórico" }, R),
-  vanity: img("tdm-vanity", "50% 50%", { en: "Primary bathroom with a double vanity in marble", es: "Baño principal con doble lavabo en mármol" }, R),
-  bedroomOcean: img("tdm-bedroom-ocean", "50% 50%", { en: "Bedroom with floor-to-ceiling glass facing the ocean", es: "Dormitorio con ventanal de piso a techo frente al mar" }, R),
-  powderRoom: img("tdm-powder-room", "50% 50%", { en: "Powder room in warm wood and stone", es: "Medio baño en madera cálida y piedra" }, R),
+  entrance: img(
+    "tdm-entrance",
+    "50% 45%",
+    {
+      en: "The arrival drive and canopy entrance of Tesoro Del Mar",
+      es: "La entrada y el pórtico de llegada de Tesoro Del Mar",
+    },
+    R,
+  ),
+  gym: img(
+    "tdm-gym",
+    "50% 50%",
+    {
+      en: "The Tesoro Del Mar fitness center with garden views",
+      es: "El gimnasio de Tesoro Del Mar con vista al jardín",
+    },
+    R,
+  ),
+  kitchenDining: img(
+    "tdm-kitchen-dining",
+    "50% 50%",
+    {
+      en: "Open kitchen and dining room in a Tesoro Del Mar residence",
+      es: "Cocina abierta y comedor en una residencia de Tesoro Del Mar",
+    },
+    R,
+  ),
+  kitchenWine: img(
+    "tdm-kitchen-wine",
+    "50% 50%",
+    {
+      en: "Kitchen with a glass wine wall and dining table",
+      es: "Cocina con cava de vidrio y mesa de comedor",
+    },
+    R,
+  ),
+  masterSuite: img(
+    "tdm-master-suite",
+    "50% 50%",
+    { en: "Primary suite with a sculpted headboard wall", es: "Suite principal con cabecero escultórico" },
+    R,
+  ),
+  vanity: img(
+    "tdm-vanity",
+    "50% 50%",
+    {
+      en: "Primary bathroom with a double vanity in marble",
+      es: "Baño principal con doble lavabo en mármol",
+    },
+    R,
+  ),
+  bedroomOcean: img(
+    "tdm-bedroom-ocean",
+    "50% 50%",
+    {
+      en: "Bedroom with floor-to-ceiling glass facing the ocean",
+      es: "Dormitorio con ventanal de piso a techo frente al mar",
+    },
+    R,
+  ),
+  powderRoom: img(
+    "tdm-powder-room",
+    "50% 50%",
+    { en: "Powder room in warm wood and stone", es: "Medio baño en madera cálida y piedra" },
+    R,
+  ),
 };
 /* ---- Short films made from the renders (client, 17 Nov: "short videos created to replace those images, to make
    this site live"). Each plays over its still wherever that still is shown. ---- */
-const clip = (name: string) => ({ video: `/videos/clips/${name}.mp4`, poster: `/videos/clips/${name}-poster.jpg` });
+const clip = (name: string) => ({
+  video: `/videos/clips/${name}.mp4`,
+  poster: `/videos/clips/${name}-poster.jpg`,
+});
 Object.assign(tdm.aerialCoast, clip("p08-aerial-cove"));
 Object.assign(tdm.exteriorRoad, clip("p09-towers-street"));
 Object.assign(tdm.exteriorPull, clip("p10-pool-cabana"));
@@ -222,7 +320,6 @@ Object.assign(tdm.penthouseLiving, clip("p24-penthouse-living"));
 Object.assign(tdm.aptStudy, clip("p23-study"));
 Object.assign(tdm.vanity, clip("p19-bathroom-vanity"));
 Object.assign(tdm.aptBath, clip("p19-bathroom-vanity"));
-
 
 /* ---- Dorado Waterfalls (oraworld.com) ---- */
 export const dw = {
@@ -247,7 +344,10 @@ export const dw = {
   valley: img(
     "dw-exterior-3",
     "50% 30%",
-    { en: "Dorado Waterfalls towers along the valley", es: "Torres de Dorado Waterfalls a lo largo del valle" },
+    {
+      en: "Dorado Waterfalls towers along the valley",
+      es: "Torres de Dorado Waterfalls a lo largo del valle",
+    },
     R,
   ),
   terraces: img(
@@ -280,7 +380,10 @@ export const dw = {
   waterWall: img(
     "dw-interior-9",
     "50% 50%",
-    { en: "Cascading water wall inside Dorado Waterfalls", es: "Muro de agua en cascada en Dorado Waterfalls" },
+    {
+      en: "Cascading water wall inside Dorado Waterfalls",
+      es: "Muro de agua en cascada en Dorado Waterfalls",
+    },
     R,
   ),
   bar: img(
@@ -374,7 +477,10 @@ export const places = {
   coastalAerial: img(
     "coastal-aerial",
     "50% 40%",
-    { en: "Aerial view of a coastal ORA World community", es: "Vista aérea de una comunidad costera de ORA World" },
+    {
+      en: "Aerial view of a coastal ORA World community",
+      es: "Vista aérea de una comunidad costera de ORA World",
+    },
     R,
   ),
   balconyDetail: img(
@@ -483,11 +589,49 @@ export const life = {
 
 /* ---- Tesoro Del Mar design update: Forma Nova Architects, "Site Plan V2 w/ Towers V18", schematic design, 23 Nov 2026 ---- */
 export const tdmV18 = {
-  towers: img("tdm-v18-towers", "50% 30%", { en: "The two towers of Tesoro Del Mar above a terraced podium and a palm-lined plaza", es: "Las dos torres de Tesoro Del Mar sobre un podio escalonado y una plaza con palmeras" }, R),
-  entrance: img("tdm-v18-entrance", "50% 50%", { en: "The ORA World entrance beneath the curving garden terraces", es: "La entrada de ORA World bajo las terrazas ajardinadas curvas" }, R),
-  terraces: img("tdm-v18-terraces", "50% 50%", { en: "Terraces with palms and glass rails, seen from above", es: "Terrazas con palmeras y barandas de vidrio, vistas desde arriba" }, R),
-  terraceSea: img("tdm-v18-terrace-sea", "50% 50%", { en: "A garden terrace facing the sea", es: "Una terraza ajardinada frente al mar" }, R),
-  site: img("tdm-v18-site", "50% 50%", { en: "Site plan: the three parcels of Tesoro Del Mar along road PR-690", es: "Plano del terreno: las tres parcelas de Tesoro Del Mar junto a la carretera PR-690" }),
-  sitePlan: img("tdm-v18-siteplan", "50% 50%", { en: "Site plan with the two towers, the podium, the drives and the condo-hotel area", es: "Plano del sitio con las dos torres, el podio, los accesos y el área de condo-hotel" }),
-  elevation: img("tdm-v18-elevation", "50% 50%", { en: "East elevation: two 29-level towers above the podium and three levels of parking", es: "Elevación este: dos torres de 29 niveles sobre el podio y tres niveles de estacionamiento" }),
+  towers: img(
+    "tdm-v18-towers",
+    "50% 30%",
+    {
+      en: "The two towers of Tesoro Del Mar above a terraced podium and a palm-lined plaza",
+      es: "Las dos torres de Tesoro Del Mar sobre un podio escalonado y una plaza con palmeras",
+    },
+    R,
+  ),
+  entrance: img(
+    "tdm-v18-entrance",
+    "50% 50%",
+    {
+      en: "The ORA World entrance beneath the curving garden terraces",
+      es: "La entrada de ORA World bajo las terrazas ajardinadas curvas",
+    },
+    R,
+  ),
+  terraces: img(
+    "tdm-v18-terraces",
+    "50% 50%",
+    {
+      en: "Terraces with palms and glass rails, seen from above",
+      es: "Terrazas con palmeras y barandas de vidrio, vistas desde arriba",
+    },
+    R,
+  ),
+  terraceSea: img(
+    "tdm-v18-terrace-sea",
+    "50% 50%",
+    { en: "A garden terrace facing the sea", es: "Una terraza ajardinada frente al mar" },
+    R,
+  ),
+  site: img("tdm-v18-site", "50% 50%", {
+    en: "Site plan: the three parcels of Tesoro Del Mar along road PR-690",
+    es: "Plano del terreno: las tres parcelas de Tesoro Del Mar junto a la carretera PR-690",
+  }),
+  sitePlan: img("tdm-v18-siteplan", "50% 50%", {
+    en: "Site plan with the two towers, the podium, the drives and the condo-hotel area",
+    es: "Plano del sitio con las dos torres, el podio, los accesos y el área de condo-hotel",
+  }),
+  elevation: img("tdm-v18-elevation", "50% 50%", {
+    en: "East elevation: two 29-level towers above the podium and three levels of parking",
+    es: "Elevación este: dos torres de 29 niveles sobre el podio y tres niveles de estacionamiento",
+  }),
 };

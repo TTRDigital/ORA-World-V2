@@ -7,6 +7,7 @@ import { PillLink } from "@/components/ui/Pill";
 import { FloorExplorer } from "@/components/cip/FloorExplorer";
 import { cip } from "@/content/seed/homeCip";
 import { t } from "@/lib/localize";
+import { isV18 } from "@/lib/building";
 
 export async function generateMetadata({
   params,
@@ -48,8 +49,8 @@ export default async function PlansPage({ params }: { params: Promise<{ locale: 
         headline={tp("title")}
         intro={
           locale === "es"
-            ? "Fase 1, Torre 1, pisos 5 al 18: 60 residencias en 15 distribuciones, de un dormitorio con estudio al penthouse de dos niveles. Todas con techos de 10 pies. Planos sujetos a cambios."
-            : "Phase 1, Tower 1, floors 5 to 18: 60 residences in 15 layouts, from one bedroom with den to the two-level penthouse. Every residence has 10' ceilings. Plans are subject to change."
+            ? `Fase 1, Torre 1, pisos 5 al 18: 60 residencias en 15 distribuciones, de un dormitorio con estudio al penthouse de dos niveles. Todas con techos de 10 pies. ${isV18() ? "Planos preliminares: se ajustarán a medida que se finalice el diseño arquitectónico actualizado de las dos torres de 29 pisos." : "Planos sujetos a cambios."}`
+            : `Phase 1, Tower 1, floors 5 to 18: 60 residences in 15 layouts, from one bedroom with den to the two-level penthouse. Every residence has 10' ceilings. ${isV18() ? "These are preliminary floor plans, to be refined as the updated design of the two 29-story towers is finalized." : "Plans are subject to change."}`
         }
         compact
       >

@@ -15,12 +15,16 @@ type Props = {
   mp4: string | null;
   webm: string | null;
   poster: ImageRef;
+  /** The banner film's file name in /videos (client, 21 Dec: Version 4 plays the film of the new two-tower design). */
+  film?: string;
 };
 
 const YT_ORIGIN = "https://www.youtube-nocookie.com";
 const SOUND_KEY = "ora2_film_sound";
 /** True once the visitor has clicked, tapped or pressed a key on the page: from then on the browser allows sound. */
-const userHasInteracted = () => (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? false;
+const userHasInteracted = () =>
+  (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ??
+  false;
 /**
  * Will this browser play sound right now, before any click? Chrome allows it for visitors who often play media on the
  * site; Safari and Firefox (default settings) and first-time Chrome visitors do not. Asked up front so the film never
@@ -28,14 +32,20 @@ const userHasInteracted = () => (navigator as Navigator & { userActivation?: { h
  */
 const soundAllowedNow = () => {
   const nav = navigator as Navigator & { getAutoplayPolicy?: (type: string) => string };
-  const apple = /iP(hone|ad|od)/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1) || (/Safari\//.test(nav.userAgent) && !/Chrom(e|ium)|Edg\/|OPR\/|Firefox\//.test(nav.userAgent));
+  const apple =
+    /iP(hone|ad|od)/.test(nav.userAgent) ||
+    (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1) ||
+    (/Safari\//.test(nav.userAgent) && !/Chrom(e|ium)|Edg\/|OPR\/|Firefox\//.test(nav.userAgent));
   try {
-    if (typeof nav.getAutoplayPolicy === "function") return nav.getAutoplayPolicy("mediaelement") === "allowed";
+    if (typeof nav.getAutoplayPolicy === "function")
+      return nav.getAutoplayPolicy("mediaelement") === "allowed";
   } catch {}
   if (userHasInteracted()) return true;
   if (apple) return false;
   try {
-    const Ctx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const Ctx =
+      window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return false;
     const ctx = new Ctx();
     const ok = ctx.state === "running";
@@ -60,7 +70,7 @@ const wantsSound = () => {
  * YouTube never plays, the poster stays. Captions are unloaded repeatedly for 20 s. The iframe is
  * oversized to 130% inside the overflow-hidden frame so no player chrome is visible.
  */
-export function HeroStage({ locale, youtubeId, mp4, webm, poster }: Props) {
+export function HeroStage({ locale, youtubeId, mp4, webm, poster, film = "hero-film-v5" }: Props) {
   const t = useTranslations("hero");
   // Open the connections to YouTube while the page is still loading, so the film starts sooner.
   if (youtubeId) {
@@ -183,11 +193,17 @@ export function HeroStage({ locale, youtubeId, mp4, webm, poster }: Props) {
           : data.event === "infoDelivery"
             ? (data.info as { playerState?: number })?.playerState
             : undefined;
-      const time = data.event === "infoDelivery" ? (data.info as { currentTime?: number })?.currentTime : undefined;
+      const time =
+        data.event === "infoDelivery" ? (data.info as { currentTime?: number })?.currentTime : undefined;
       if (typeof time === "number") filmTimeRef.current = time;
       // Some browsers start the film muted instead of blocking it: the player reports that, so wait for a gesture.
       const muted = data.event === "infoDelivery" ? (data.info as { muted?: boolean })?.muted : undefined;
-      if (muted === true && soundRef.current && !offscreenRef.current && Date.now() - unmutedAtRef.current > 2000) {
+      if (
+        muted === true &&
+        soundRef.current &&
+        !offscreenRef.current &&
+        Date.now() - unmutedAtRef.current > 2000
+      ) {
         if (userHasInteracted() && preClickPlayerRef.current) {
           reloadWithSound();
           return;
@@ -433,7 +449,13 @@ export function HeroStage({ locale, youtubeId, mp4, webm, poster }: Props) {
       : null;
 
   return (
-    <div ref={root} className="absolute inset-0 [container-type:size]" data-hero-image data-focal={poster.focal} data-film-state={playing ? "playing" : "poster"}>
+    <div
+      ref={root}
+      className="[container-type:size] absolute inset-0"
+      data-hero-image
+      data-focal={poster.focal}
+      data-film-state={playing ? "playing" : "poster"}
+    >
       {/* Poster render: priority, sharp; fades only once the film really plays. */}
       <Image
         src={poster.src}
@@ -443,7 +465,10 @@ export function HeroStage({ locale, youtubeId, mp4, webm, poster }: Props) {
         fetchPriority="high"
         sizes="100vw"
         quality={80}
-        className={cn("z-[2] object-cover transition-opacity duration-700 [transition-timing-function:var(--ease-out)]", playing || ambientOn ? "opacity-0" : "opacity-100")}
+        className={cn(
+          "z-[2] object-cover transition-opacity duration-700 [transition-timing-function:var(--ease-out)]",
+          playing || ambientOn ? "opacity-0" : "opacity-100",
+        )}
         style={{ objectPosition: poster.focal }}
       />
       {/* The banner film (client, 17 Nov: "Tesoro Layout Film v5", silent, 39 s, on a loop). The instant film (written as HTML so "muted" and "autoplay" are in the very first response: browsers only
@@ -451,12 +476,15 @@ export function HeroStage({ locale, youtubeId, mp4, webm, poster }: Props) {
       <div
         ref={ambientWrap}
         aria-hidden="true"
-        className={cn("pointer-events-none absolute inset-0 z-[1] transition-opacity duration-1000", playing ? "opacity-0" : "opacity-100")}
+        className={cn(
+          "pointer-events-none absolute inset-0 z-[1] transition-opacity duration-1000",
+          playing ? "opacity-0" : "opacity-100",
+        )}
         dangerouslySetInnerHTML={{
           __html:
-            '<video autoplay muted loop playsinline preload="auto" poster="/videos/hero-film-v5-poster.jpg" disablepictureinpicture tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">' +
+            `<video autoplay muted loop playsinline preload="auto" poster="/videos/${film}-poster.jpg" disablepictureinpicture tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` +
             // Client, 19 Nov: the v4 film from the 1080p master; phones get a 720p copy.
-            '<source src="/videos/hero-film-v5-720.mp4" media="(max-width: 767px)" type="video/mp4"><source src="/videos/hero-film-v5.mp4" type="video/mp4">' +
+            `<source src="/videos/${film}-720.mp4" media="(max-width: 767px)" type="video/mp4"><source src="/videos/${film}.mp4" type="video/mp4">` +
             "</video>",
         }}
       />
@@ -495,24 +523,27 @@ export function HeroStage({ locale, youtubeId, mp4, webm, poster }: Props) {
           {mp4 && <source src={mp4} type="video/mp4" />}
         </video>
       )}
-      <div className="hero-fade absolute top-3 right-3 z-20 flex items-center gap-1 md:top-auto md:right-7 md:bottom-7" style={{ animationDelay: "1.2s" }}>
+      <div
+        className="hero-fade absolute top-3 right-3 z-20 flex items-center gap-1 md:top-auto md:right-7 md:bottom-7"
+        style={{ animationDelay: "1.2s" }}
+      >
         {/* The sound button only when the film has a soundtrack (the 17 Nov banner film is silent). */}
         {(youtubeId || selfHosted) && (
-        <button
-          type="button"
-          onClick={toggleSound}
-          aria-pressed={sound}
-          data-film-sound
-          className={cn(
-            // Understated, like the reference: white words and a small icon over the film, no pill.
-            "inline-flex min-h-11 items-center gap-2 px-2 text-[11px] tracking-[0.2em] text-bone uppercase [text-shadow:0_1px_8px_rgb(28_22_14/0.6)] transition-opacity hover:opacity-100",
-            blocked ? "opacity-100" : "opacity-85",
-          )}
-          data-track={sound ? "film_sound_off" : "film_sound_on"}
-        >
-          {sound ? <SoundOn width={17} height={17} /> : <SoundOff width={17} height={17} />}
-          {sound ? t("soundOff") : blocked ? t("tapForSound") : t("soundOn")}
-        </button>
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={sound}
+            data-film-sound
+            className={cn(
+              // Understated, like the reference: white words and a small icon over the film, no pill.
+              "inline-flex min-h-11 items-center gap-2 px-2 text-[11px] tracking-[0.2em] text-bone uppercase transition-opacity [text-shadow:0_1px_8px_rgb(28_22_14/0.6)] hover:opacity-100",
+              blocked ? "opacity-100" : "opacity-85",
+            )}
+            data-track={sound ? "film_sound_off" : "film_sound_on"}
+          >
+            {sound ? <SoundOn width={17} height={17} /> : <SoundOff width={17} height={17} />}
+            {sound ? t("soundOff") : blocked ? t("tapForSound") : t("soundOn")}
+          </button>
         )}
         {/* Pause / play: anyone can stop the moving film (WCAG 2.2.2). */}
         <button

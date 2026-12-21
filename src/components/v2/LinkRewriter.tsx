@@ -6,20 +6,41 @@ import { useEffect } from "react";
  * Keeps visitors inside Version B (or C): the shared page content (Living, Longevity, Act 60...) links to Version A
  * paths; inside the version those links point to its own pages instead. Links marked data-keep stay as they are.
  */
-const maps = (v: "b" | "c" | "d" | "e"): [RegExp, string][] => [
-  // Versions D and E reuse Version C's inner pages and links: their /c addresses become /d or /e.
-  ...(v === "d" || v === "e" ? ([[/^\/(en|es)\/c(\/.*)?$/, `/$1/${v}$2`]] as [RegExp, string][]) : []),
-  [/^\/(en|es)\/residences\/plans\/?$/, `/$1/${v}/floor-plans`],
-  [v === "b" ? /^\/(en|es)\/(act-60|finishes|longevity|living)\/?$/ : /^\/(en|es)\/(act-60|finishes|longevity)\/?$/, `/$1/${v}/$2`],
-  ...(v === "c" || v === "d" ? ([[/^\/(en|es)\/(living|place)\/?$/, `/$1/${v}/living`]] as [RegExp, string][]) : []),
-  ...(v === "e" ? ([[/^\/(en|es)\/(living|place)\/?$/, `/$1/${v}#location`]] as [RegExp, string][]) : []),
-  [/^\/(en|es)\/?$/, `/$1/${v}`],
-];
+type V = "b" | "c" | "d" | "e" | "v4";
 
-export function LinkRewriter({ v = "b" }: { v?: "b" | "c" | "d" | "e" }) {
+/** Version 4 (client, 21 Dec) is Version 1 with the new building: every Version 1 page it has keeps its own path. */
+const V4_PAGES = /^\/(en|es)\/(residences(?:\/[^/]+)*|longevity|act-60|living|reserve|faq)\/?$/;
+
+const maps = (v: V): [RegExp, string][] =>
+  v === "v4"
+    ? [
+        [V4_PAGES, "/$1/v4/$2"],
+        [/^\/(en|es)\/?$/, "/$1/v4"],
+      ]
+    : [
+        // Versions D and E reuse Version C's inner pages and links: their /c addresses become /d or /e.
+        ...(v === "d" || v === "e" ? ([[/^\/(en|es)\/c(\/.*)?$/, `/$1/${v}$2`]] as [RegExp, string][]) : []),
+        [/^\/(en|es)\/residences\/plans\/?$/, `/$1/${v}/floor-plans`],
+        [
+          v === "b"
+            ? /^\/(en|es)\/(act-60|finishes|longevity|living)\/?$/
+            : /^\/(en|es)\/(act-60|finishes|longevity)\/?$/,
+          `/$1/${v}/$2`,
+        ],
+        ...(v === "c" || v === "d"
+          ? ([[/^\/(en|es)\/(living|place)\/?$/, `/$1/${v}/living`]] as [RegExp, string][])
+          : []),
+        ...(v === "e"
+          ? ([[/^\/(en|es)\/(living|place)\/?$/, `/$1/${v}#location`]] as [RegExp, string][])
+          : []),
+        [/^\/(en|es)\/?$/, `/$1/${v}`],
+      ];
+
+export function LinkRewriter({ v = "b" }: { v?: V }) {
   useEffect(() => {
     const MAP = maps(v);
-    const root = document.querySelector(`[data-version-${v}]`);
+    // Version 4 keeps Version 1's header and footer, so the whole page is rewritten.
+    const root = v === "v4" ? document.body : document.querySelector(`[data-version-${v}]`);
     if (!root) return;
     const fix = () =>
       root.querySelectorAll<HTMLAnchorElement>("a[href^='/']:not([data-keep])").forEach((a) => {

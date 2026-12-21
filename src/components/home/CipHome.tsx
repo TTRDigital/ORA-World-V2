@@ -18,6 +18,7 @@ import { HomeTourStage } from "./HomeTourStage";
 import { Explorer } from "./Explorer";
 import { Logo } from "@/components/layout/Logo";
 import { SHOW_FINISHES } from "@/lib/features";
+import { isV18 } from "@/lib/building";
 
 /** Numbered eyebrow + serif capitals heading, for the full-width sections. */
 function SectionHead({
@@ -69,10 +70,32 @@ function SectionHead({
  * full list, ORA health services and the ghost kitchen) → private charters → floor plans and pricing → three steps →
  * location → Inquire. One layout throughout, after theresidencesatcipriani.com; one gold button, "Inquire".
  */
+/** Version 4 (client, 21 Dec): the inquiry becomes the sales email's request for an invitation. */
+const INVITE = {
+  eyebrow: { en: "By invitation only", es: "Solo por invitación" },
+  title: { en: "Request your invitation", es: "Solicite su invitación" },
+  intro: {
+    en: "Sales are by invitation only, before Tesoro Del Mar is formally introduced to the market. Tell us about yourself and what you are looking for; every request is reviewed personally.",
+    es: "Las ventas son solo por invitación, antes de que Tesoro Del Mar se presente formalmente al mercado. Cuéntenos sobre usted y lo que busca; cada solicitud se revisa personalmente.",
+  },
+  bullets: [
+    { en: "A private walkthrough of the development", es: "Un recorrido privado por el desarrollo" },
+    {
+      en: "The project preview and the preliminary floor plans",
+      es: "La presentación del proyecto y los planos preliminares",
+    },
+    {
+      en: "Help securing your preferred residence before the public launch",
+      es: "Ayuda para asegurar su residencia preferida antes del lanzamiento público",
+    },
+  ],
+};
+
 export async function CipHome({ locale }: { locale: Locale }) {
   const [settings, home] = await Promise.all([getSiteSettings(), getHome()]);
   const x = (l: Parameters<typeof t>[0]) => t(l, locale);
   const es = locale === "es";
+  const v18 = isV18();
   const inquire = { href: "#inquire", label: es ? "Consultar" : "Inquire", track: "cta_inquire" };
 
   // Section 01 gallery: the amenities (client, 16 Nov: like Cipriani's amenity gallery). Captions from this page.
@@ -379,10 +402,10 @@ export async function CipHome({ locale }: { locale: Locale }) {
         id="inquire"
         n=""
         tone="dark"
-        eyebrow={x(cip.inquire.eyebrow)}
-        title={x(cip.inquire.title)}
-        intro={x(cip.inquire.intro)}
-        bullets={cip.inquire.bullets.map(x)}
+        eyebrow={x(v18 ? INVITE.eyebrow : cip.inquire.eyebrow)}
+        title={x(v18 ? INVITE.title : cip.inquire.title)}
+        intro={x(v18 ? INVITE.intro : cip.inquire.intro)}
+        bullets={(v18 ? INVITE.bullets : cip.inquire.bullets).map(x)}
         wideVisual={false}
         cta={
           settings.phone ? (
@@ -405,7 +428,9 @@ export async function CipHome({ locale }: { locale: Locale }) {
           <LeadFormLazy
             variant="full"
             consentText={settings.consentText[locale]}
-            submitLabel={es ? "Consultar" : "Inquire"}
+            submitLabel={
+              v18 ? (es ? "Solicitar mi invitación" : "Request my invitation") : es ? "Consultar" : "Inquire"
+            }
           />
         </div>
       </CipSection>

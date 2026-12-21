@@ -14,6 +14,7 @@ import { LocationExplorer } from "@/components/cip/LocationExplorer";
 import { Link } from "@/i18n/navigation";
 import { ClipOverlay } from "@/components/ui/ClipOverlay";
 import { ArrowRight, ArrowUpRight } from "@/components/ui/Icons";
+import { withoutOldFilms } from "@/lib/building";
 
 /**
  * Living (client, 18 Nov: "mix Living and Place in one clean, nice page, like the homepage"): life at Tesoro del Mar
@@ -226,7 +227,12 @@ export default async function LivingPage({ params }: { params: Promise<{ locale:
         cards={COPY.dayCards.map((c) => ({ label: x(c.label), items: c.items.map(x) }))}
         cta={inquire}
       >
-        <CardRail cards={dayCards} label={x(COPY.dayLabel)} locale={locale} ratio="5/4" />
+        <CardRail
+          cards={dayCards.map(withoutOldFilms)}
+          label={x(COPY.dayLabel)}
+          locale={locale}
+          ratio="5/4"
+        />
       </CipShowcase>
 
       <CipShowcase
