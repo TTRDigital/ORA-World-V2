@@ -19,6 +19,7 @@ import { Explorer } from "./Explorer";
 import { Logo } from "@/components/layout/Logo";
 import { SHOW_FINISHES } from "@/lib/features";
 import { isV18 } from "@/lib/building";
+import { InvitationSection } from "./InvitationSection";
 
 /** Numbered eyebrow + serif capitals heading, for the full-width sections. */
 function SectionHead({
@@ -326,6 +327,10 @@ export async function CipHome({ locale }: { locale: Locale }) {
           </p>
         </div>
       </section>
+
+      {/* Version 4 (client, 21 Dec: "invitation only down on the page"): the sales email's invitation, before the
+          mission and the form. */}
+      {v18 && <InvitationSection locale={locale} />}
 
       {/* Our mission (client, 17 Nov: at the end, before the form; "do better with the design, add our logo icon"): the
           gold tree with its moving leaves, the label between hairlines, the statement in the display serif with one

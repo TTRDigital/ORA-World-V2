@@ -18,7 +18,7 @@ test("Version 4 homepage: the new film, the invitation, links inside Version 4",
   await page.goto("/en/v4");
   await expect(page.locator("#hero source").last()).toHaveAttribute("src", "/videos/hero-film-v18.mp4");
   await expect(page.locator("#invitation")).toContainText("An invitation to own something extraordinary");
-  await expect(page.locator("#invitation")).toContainText("two spectacular 29-story towers");
+  await expect(page.locator("#invitation")).toContainText("Two 29-story towers");
   await expect(page.locator("#inquire")).toContainText("Request your invitation");
   await page.locator("html:not(.no-js)").waitFor();
   await expect(page.locator('header a[href="/en/v4/act-60"]').first()).toBeAttached();

@@ -1,8 +1,6 @@
 import type { Locale } from "@/content/types";
 import { Hero } from "./Hero";
 import { CipHome } from "./CipHome";
-import { InvitationSection } from "./InvitationSection";
-import { isV18 } from "@/lib/building";
 
 /**
  * The homepage (client direction, November 2026: "make it like Cipriani", simple and calm for the owner): the video
@@ -13,8 +11,6 @@ export function HomePage({ locale }: { locale: Locale }) {
   return (
     <div className="flex flex-col">
       <Hero locale={locale} />
-      {/* Version 4 (client, 21 Dec): the sales email's invitation, right after the banner. */}
-      {isV18() && <InvitationSection locale={locale} />}
       <CipHome locale={locale} />
     </div>
   );
